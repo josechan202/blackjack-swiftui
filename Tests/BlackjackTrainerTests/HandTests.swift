@@ -36,3 +36,8 @@ import Testing
     let hand = Hand(cards: [Card(rank: .ace, suit: .spades), Card(rank: .king, suit: .hearts)])
     #expect(hand.isBlackjack == true)
 }
+@Test func heatIncrementsOnLargeBetSpread() {
+    let vm = HeatViewModel()
+    vm.reportBet(minBet: 10, currentBet: 100) // 10×
+    #expect(vm.state.level == 40)
+}
