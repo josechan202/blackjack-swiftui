@@ -14,11 +14,13 @@ struct Hand {
     }
 
     var isSoft: Bool {
-        // A hand is soft if it contains at least one visible ace that is being counted as 11.
-        // That means: there are visible aces AND the total (after ace reduction) is <= 21,
-        // which means at least one ace stayed at 11 rather than being reduced to 1.
-        let visibleAces = cards.filter { !$0.isFaceDown && $0.rank == .ace }.count
-        return visibleAces > 0 && total <= 21
+        // A hand is soft if at least one visible ace is still counted as 11.
+        // Compare total (with optimal ace reduction) against hard total (all aces = 1).
+        // If total > hardTotal, at least one ace is contributing 11 instead of 1.
+        let visibleCards = cards.filter { !$0.isFaceDown }
+        guard visibleCards.contains(where: { $0.rank == .ace }) else { return false }
+        let hardTotal = visibleCards.map { $0.rank == .ace ? 1 : $0.rank.value }.reduce(0, +)
+        return total > hardTotal
     }
 
     var isBust: Bool { total > 21 }

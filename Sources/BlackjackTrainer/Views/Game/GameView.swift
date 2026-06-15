@@ -1,16 +1,16 @@
 import SwiftUI
 
 struct GameView: View {
-    @State private var countingVM = CountingViewModel()
-    @State private var heatVM = HeatViewModel()
+    @State private var countingVM: CountingViewModel
+    @State private var heatVM: HeatViewModel
     @State private var gameVM: GameViewModel
 
     init() {
         let cvm = CountingViewModel()
         let hvm = HeatViewModel()
-        _gameVM = State(wrappedValue: GameViewModel(countingVM: cvm, heatVM: hvm))
         _countingVM = State(wrappedValue: cvm)
         _heatVM = State(wrappedValue: hvm)
+        _gameVM = State(wrappedValue: GameViewModel(countingVM: cvm, heatVM: hvm))
     }
 
     var body: some View {
