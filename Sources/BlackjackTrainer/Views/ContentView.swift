@@ -5,6 +5,8 @@ struct ContentView: View {
         TabView {
             NavigationStack { GameView() }
                 .tabItem { Label("Play", systemImage: "suit.spade.fill") }
+            NavigationStack { AutoplayView() }
+                .tabItem { Label("AI Play", systemImage: "cpu") }
             NavigationStack { TrainView() }
                 .tabItem { Label("Train", systemImage: "graduationcap") }
             NavigationStack { SystemsView() }
