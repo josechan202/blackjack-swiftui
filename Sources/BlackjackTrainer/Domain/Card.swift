@@ -27,11 +27,18 @@ enum Rank: Int, CaseIterable, Identifiable {
 
 enum Suit: CaseIterable {
     case clubs, diamonds, hearts, spades
-    var symbol: String { ["♣","♦","♥","♠"][Suit.allCases.firstIndex(of: self)!] }
+    var symbol: String {
+        switch self {
+        case .clubs: return "♣"
+        case .diamonds: return "♦"
+        case .hearts: return "♥"
+        case .spades: return "♠"
+        }
+    }
     var isRed: Bool { self == .diamonds || self == .hearts }
 }
 
-struct Card: Identifiable, Equatable {
+struct Card: Identifiable, Equatable, Sendable {
     let id: UUID
     let rank: Rank
     let suit: Suit

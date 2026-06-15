@@ -35,4 +35,10 @@ struct Shoe {
         let dealt = total - Double(cards.count)
         return dealt / total
     }
+
+    /// Rebuild and shuffle the shoe (e.g. after penetration threshold reached).
+    mutating func reset() {
+        cards = Self.build(deckCount: deckCount)
+        shuffle()
+    }
 }
