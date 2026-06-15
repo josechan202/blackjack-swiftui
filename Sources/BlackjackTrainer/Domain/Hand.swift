@@ -1,47 +1,30 @@
 import Foundation
 
-/// Represents a hand of cards held by a player or dealer.
-struct Hand: Sendable {
-    private(set) var cards: [Card] = []
+struct Hand {
+    private(set) var cards: [Card]
+    var bet: Double = 0
 
-    /// Total value of the hand using optimal ace evaluation.
-    var value: Int {
-        var total = 0
-        var aces = 0
-        for card in cards where !card.isFaceDown {
-            if card.rank == .ace {
-                aces += 1
-                total += 11
-            } else {
-                total += card.rank.value
-            }
-        }
-        while total > 21 && aces > 0 {
-            total -= 10
-            aces -= 1
-        }
-        return total
+    init(cards: [Card] = []) { self.cards = cards }
+
+    var total: Int {
+        var sum = cards.filter { !$0.isFaceDown }.map(\.rank.value).reduce(0, +)
+        var aces = cards.filter { !$0.isFaceDown && $0.rank == .ace }.count
+        while sum > 21 && aces > 0 { sum -= 10; aces -= 1 }
+        return sum
     }
 
-    /// Whether the hand is soft (contains an ace counted as 11).
     var isSoft: Bool {
-        var total = 0
-        var aces = 0
-        for card in cards where !card.isFaceDown {
-            if card.rank == .ace { aces += 1; total += 11 } else { total += card.rank.value }
-        }
-        return aces > 0 && total <= 21
+        // A hand is soft if it contains a visible ace counted as 11 (total would still be <= 21 with ace as 11)
+        let visibleAces = cards.filter { !$0.isFaceDown && $0.rank == .ace }.count
+        guard visibleAces > 0 else { return false }
+        let hardSum = cards.filter { !$0.isFaceDown }.map(\.rank.value).reduce(0, +)
+        // hardSum uses ace as 11 each time; if hardSum <= 21, at least one ace is counting as 11
+        return hardSum <= 21
     }
 
-    var isBusted: Bool { value > 21 }
-    var isBlackjack: Bool { cards.count == 2 && value == 21 }
+    var isBust: Bool { total > 21 }
+    var isBlackjack: Bool { cards.count == 2 && total == 21 }
     var isPair: Bool { cards.count == 2 && cards[0].rank == cards[1].rank }
 
-    mutating func add(_ card: Card) {
-        cards.append(card)
-    }
-
-    mutating func clear() {
-        cards.removeAll()
-    }
+    mutating func add(_ card: Card) { cards.append(card) }
 }

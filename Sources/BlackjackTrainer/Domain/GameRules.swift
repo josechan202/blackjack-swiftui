@@ -1,29 +1,20 @@
 import Foundation
 
-/// Encodes the rule-set for a specific table.
-struct GameRules: Sendable {
-    /// Number of decks in the shoe.
-    var numberOfDecks: Int = 6
-
-    /// Dealer hits on soft 17.
-    var dealerHitsSoft17: Bool = true
-
-    /// Player may double after split.
+struct GameRules {
+    var deckCount: Int = 6
+    var penetration: Double = 0.75
+    var dealerHitsOnSoft17: Bool = true
+    var blackjackPayout: Double = 1.5  // 3:2 = 1.5, 6:5 = 1.2
     var doubleAfterSplit: Bool = true
-
-    /// Player may re-split aces.
     var resplitAces: Bool = false
-
-    /// Blackjack pays 3:2 when true; 6:5 when false.
-    var blackjackPays3to2: Bool = true
-
-    /// Late surrender allowed.
-    var lateSurrender: Bool = true
-
-    /// Deck penetration fraction before reshuffle (0.0–1.0).
-    var reshufflePenetration: Double = 0.75
+    var surrenderAllowed: Bool = true
+    var minBet: Double = 10
+    var maxBet: Double = 500
+    var playerCount: Int = 1  // 1-7 other players
 
     static let standard = GameRules()
+    static let houseFriendly = GameRules(dealerHitsOnSoft17: true, blackjackPayout: 1.2, surrenderAllowed: false)
+    static let playerFriendly = GameRules(dealerHitsOnSoft17: false, blackjackPayout: 1.5, surrenderAllowed: true)
 }
 
 /// Player action options.
