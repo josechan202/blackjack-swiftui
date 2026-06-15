@@ -8,6 +8,7 @@ struct RankDistributionView: View {
     var body: some View {
         HStack(spacing: 2) {
             ForEach(displayRanks, id: \.self) { rank in
+                // Fallback: deckCount * 4 = full count per rank (matches CountingEngine initial state)
                 let count = rankCounts[rank] ?? (deckCount * 4)
                 let ratio = Double(count) / Double(deckCount * 4)
                 VStack(spacing: 1) {
