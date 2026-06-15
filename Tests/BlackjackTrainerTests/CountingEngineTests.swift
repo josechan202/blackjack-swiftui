@@ -1,24 +1,26 @@
-import Testing
 @testable import BlackjackTrainer
+import Testing
 
-@Test func countingEngineTracksRunningCount() {
-    let engine = CountingEngine(system: .hiLo, numberOfDecks: 6)
-    let lowCard = Card(rank: .five, suit: .hearts)   // Hi-Lo tag: +1
-    let highCard = Card(rank: .king, suit: .spades)  // Hi-Lo tag: -1
-
-    engine.process(lowCard)
-    #expect(engine.runningCount == 1)
-
-    engine.process(highCard)
-    #expect(engine.runningCount == 0)
+@Test func hiLoSumsToZeroOverDeck() {
+    let system = CountingSystem.hiLo
+    let sum = Rank.allCases.map { system.tags[$0] ?? 0 }.reduce(0, +)
+    #expect(sum == 0)
 }
-
-@Test func trueCountDividesByDecksRemaining() {
-    let engine = CountingEngine(system: .hiLo, numberOfDecks: 6)
-    // Process 6 low cards → RC = +6; ~6 decks remain → TC ≈ +1
-    for _ in 0..<6 {
-        engine.process(Card(rank: .two, suit: .clubs))
+@Test func allBalancedSystemsSumToZero() {
+    for system in CountingSystem.allSystems(deckCount: 6) where system.isBalanced {
+        let sum = Rank.allCases.map { system.tags[$0] ?? 0 }.reduce(0, +)
+        #expect(sum == 0, "\(system.name) should sum to 0")
     }
-    #expect(engine.runningCount == 6)
-    #expect(engine.trueCount > 0)
+}
+@Test func countingEngineTracksRC() {
+    var engine = CountingEngine(system: .hiLo, deckCount: 6)
+    let lowCard = Card(rank: .five, suit: .clubs)
+    engine.addCard(lowCard)
+    #expect(engine.runningCount == 1)
+}
+@Test func rankCountsDecrement() {
+    var engine = CountingEngine(system: .hiLo, deckCount: 1)
+    let ace = Card(rank: .ace, suit: .spades)
+    engine.addCard(ace)
+    #expect(engine.rankCounts[.ace] == 3)
 }

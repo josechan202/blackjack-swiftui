@@ -1,46 +1,44 @@
 import Foundation
 
-/// Maintains running count, true count, and deck composition.
-// TODO: Task 4 will replace this with a struct (value type) per the plan.
-// The @unchecked Sendable is intentionally temporary — this class will be replaced.
-@Observable
-final class CountingEngine: @unchecked Sendable {
-    private(set) var runningCount: Int = 0
+struct CountingEngine {
+    let system: CountingSystem
+    let deckCount: Int
+    private(set) var runningCount: Int
     private(set) var cardsDealt: Int = 0
+    private(set) var rankCounts: [Rank: Int]
 
-    var system: CountingSystem
-    var numberOfDecks: Int
-
-    init(system: CountingSystem = .hiLo, numberOfDecks: Int = 6) {
+    init(system: CountingSystem, deckCount: Int) {
         self.system = system
-        self.numberOfDecks = numberOfDecks
+        self.deckCount = deckCount
+        self.runningCount = system.initialRunningCount
+        self.rankCounts = Dictionary(uniqueKeysWithValues: Rank.allCases.map { ($0, deckCount * 4) })
     }
 
-    /// Decks remaining in the shoe (estimated).
-    var decksRemaining: Double {
-        let cardsRemaining = max(1, numberOfDecks * 52 - cardsDealt)
-        return Double(cardsRemaining) / 52.0
-    }
+    var cardsRemaining: Int { deckCount * 52 - cardsDealt }
+    var decksRemaining: Double { max(Double(cardsRemaining) / 52.0, 0.5) }
+    var penetration: Double { Double(cardsDealt) / Double(deckCount * 52) }
 
-    /// True count = running count / decks remaining.
     var trueCount: Double {
-        guard decksRemaining > 0 else { return 0 }
-        return Double(runningCount) / decksRemaining
+        guard system.isBalanced else { return Double(runningCount) }
+        let raw = Double(runningCount) / decksRemaining
+        return system.isHalfStep ? (raw / 2.0) : raw
     }
 
-    /// True count rounded to nearest integer.
     var trueCountRounded: Int { Int(trueCount.rounded()) }
+    var trueCountHalfRounded: Double { (trueCount * 2).rounded() / 2 }
 
-    /// Process a dealt card and update the running count.
-    func process(_ card: Card) {
+    mutating func addCard(_ card: Card) {
         guard !card.isFaceDown else { return }
-        runningCount += system.tag(for: card)
+        runningCount += system.tagValue(for: card.rank)
         cardsDealt += 1
+        rankCounts[card.rank, default: 0] -= 1
     }
 
-    /// Reset after a reshuffle.
-    func reset() {
-        runningCount = 0
+    mutating func reset() {
+        runningCount = system.initialRunningCount
         cardsDealt = 0
+        rankCounts = Dictionary(uniqueKeysWithValues: Rank.allCases.map { ($0, deckCount * 4) })
     }
+
+    var estimatedEV: Double { (trueCount - 1) * 0.005 }
 }
