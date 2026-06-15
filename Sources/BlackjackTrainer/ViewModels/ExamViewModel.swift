@@ -34,8 +34,20 @@ final class ExamViewModel {
         correct += abs(answer - task.expected) <= 0.5 ? 1 : 0
         totalMs += ms
         currentIndex += 1
-        if currentIndex >= tasks.count { isComplete = true }
-        else { taskStarted = Date() }
+        if currentIndex >= tasks.count {
+            isComplete = true
+            // Save results to Supabase if configured
+            if let tier = certTier {
+                let systemName = system.name
+                let acc = accuracy
+                let avgMs = tasks.isEmpty ? 0.0 : Double(totalMs) / Double(tasks.count)
+                Task {
+                    await SessionRepository().saveCertification(systemName: systemName, tier: tier)
+                    await SessionRepository().saveDrillResult(drillType: "exam", systemName: systemName,
+                        accuracy: acc, avgMs: avgMs)
+                }
+            }
+        } else { taskStarted = Date() }
     }
 
     var accuracy: Double { tasks.isEmpty ? 0 : Double(correct) / Double(tasks.count) }
