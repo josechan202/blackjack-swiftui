@@ -4,6 +4,6 @@ struct CardView: View {
     let card: Card
 
     var body: some View {
-        Text(card.description)
+        Text("\(card.rank.displayName)\(card.suit.symbol)")
     }
 }

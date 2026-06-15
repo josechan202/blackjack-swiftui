@@ -33,7 +33,7 @@ final class CountingEngine: @unchecked Sendable {
 
     /// Process a dealt card and update the running count.
     func process(_ card: Card) {
-        guard card.isFaceUp else { return }
+        guard !card.isFaceDown else { return }
         runningCount += system.tag(for: card)
         cardsDealt += 1
     }

@@ -8,7 +8,7 @@ struct Hand: Sendable {
     var value: Int {
         var total = 0
         var aces = 0
-        for card in cards where card.isFaceUp {
+        for card in cards where !card.isFaceDown {
             if card.rank == .ace {
                 aces += 1
                 total += 11
@@ -27,7 +27,7 @@ struct Hand: Sendable {
     var isSoft: Bool {
         var total = 0
         var aces = 0
-        for card in cards where card.isFaceUp {
+        for card in cards where !card.isFaceDown {
             if card.rank == .ace { aces += 1; total += 11 } else { total += card.rank.value }
         }
         return aces > 0 && total <= 21

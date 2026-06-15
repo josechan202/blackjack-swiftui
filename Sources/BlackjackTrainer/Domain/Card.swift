@@ -1,66 +1,48 @@
 import Foundation
 
-/// Represents a playing card suit.
-enum Suit: String, CaseIterable, Sendable {
-    case clubs = "♣"
-    case diamonds = "♦"
-    case hearts = "♥"
-    case spades = "♠"
-}
-
-/// Represents a playing card rank.
-enum Rank: CaseIterable, Sendable, Equatable {
-    case two, three, four, five, six, seven, eight, nine, ten
+enum Rank: Int, CaseIterable, Identifiable {
+    case two=2, three, four, five, six, seven, eight, nine, ten
     case jack, queen, king, ace
 
-    /// The blackjack value of this rank (high ace = 11).
+    var id: Int { rawValue }
+
     var value: Int {
         switch self {
-        case .two:   return 2
-        case .three: return 3
-        case .four:  return 4
-        case .five:  return 5
-        case .six:   return 6
-        case .seven: return 7
-        case .eight: return 8
-        case .nine:  return 9
-        case .ten, .jack, .queen, .king: return 10
-        case .ace:   return 11
+        case .ace: return 11
+        case .jack, .queen, .king: return 10
+        default: return rawValue
         }
     }
 
-    var symbol: String {
+    var displayName: String {
         switch self {
-        case .two:   return "2"
-        case .three: return "3"
-        case .four:  return "4"
-        case .five:  return "5"
-        case .six:   return "6"
-        case .seven: return "7"
-        case .eight: return "8"
-        case .nine:  return "9"
-        case .ten:   return "10"
-        case .jack:  return "J"
+        case .jack: return "J"
         case .queen: return "Q"
-        case .king:  return "K"
-        case .ace:   return "A"
+        case .king: return "K"
+        case .ace: return "A"
+        default: return "\(rawValue)"
         }
     }
 }
 
-/// A single playing card.
-struct Card: Identifiable, Sendable {
+enum Suit: CaseIterable {
+    case clubs, diamonds, hearts, spades
+    var symbol: String { ["♣","♦","♥","♠"][Suit.allCases.firstIndex(of: self)!] }
+    var isRed: Bool { self == .diamonds || self == .hearts }
+}
+
+struct Card: Identifiable, Equatable {
     let id: UUID
     let rank: Rank
     let suit: Suit
-    var isFaceUp: Bool
+    var isFaceDown: Bool
 
-    init(rank: Rank, suit: Suit, isFaceUp: Bool = true) {
+    init(rank: Rank, suit: Suit, isFaceDown: Bool = false) {
         self.id = UUID()
         self.rank = rank
         self.suit = suit
-        self.isFaceUp = isFaceUp
+        self.isFaceDown = isFaceDown
     }
 
-    var description: String { "\(rank.symbol)\(suit.rawValue)" }
+    var value: Int { rank.value }
 }

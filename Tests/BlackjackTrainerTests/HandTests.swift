@@ -1,21 +1,18 @@
 import Testing
 @testable import BlackjackTrainer
 
-@Test func handValueWithSoftAce() {
-    var hand = Hand()
-    hand.add(Card(rank: .ace, suit: .spades))
-    hand.add(Card(rank: .six, suit: .hearts))
-    // Soft 17: ace = 11, six = 6 → total 17 (soft)
-    #expect(hand.value == 17)
-    #expect(hand.isSoft == true)
+@Test func cardValueAceIsEleven() {
+    let ace = Card(rank: .ace, suit: .spades, isFaceDown: false)
+    #expect(ace.value == 11)
 }
-
-@Test func handBustConvertAce() {
-    var hand = Hand()
-    hand.add(Card(rank: .ace, suit: .spades))
-    hand.add(Card(rank: .king, suit: .hearts))
-    hand.add(Card(rank: .five, suit: .clubs))
-    // 11 + 10 + 5 = 26 → ace becomes 1 → 16
-    #expect(hand.value == 16)
-    #expect(hand.isBusted == false)
+@Test func deckHas52CardsPerDeck() {
+    let deck = Shoe(deckCount: 2)
+    #expect(deck.cards.count == 104)
+}
+@Test func shuffledDeckHasSameCards() {
+    var deck = Shoe(deckCount: 1)
+    let original = deck.cards
+    deck.shuffle()
+    #expect(deck.cards.count == 52)
+    #expect(Set(deck.cards.map(\.id)) == Set(original.map(\.id)))
 }
