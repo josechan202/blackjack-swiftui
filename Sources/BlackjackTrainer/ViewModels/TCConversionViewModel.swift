@@ -18,7 +18,8 @@ final class TCConversionViewModel {
         if shown >= total { return }
         runningCount = Int.random(in: -10...10)
         decks = [1.0, 2.0, 3.0, 4.0, 5.0].randomElement()!
-        expectedTC = (Double(runningCount) / decks * 2).rounded() / 2
+        // Round to nearest integer — UI presents integer buttons only
+        expectedTC = (Double(runningCount) / decks).rounded()
         userAnswer = nil
     }
 
