@@ -26,4 +26,9 @@ struct Hand {
     var isPair: Bool { cards.count == 2 && cards[0].rank == cards[1].rank }
 
     mutating func add(_ card: Card) { cards.append(card) }
+
+    mutating func revealCard(at index: Int) {
+        guard cards.indices.contains(index) else { return }
+        cards[index].isFaceDown = false
+    }
 }
