@@ -1,6 +1,8 @@
 import Foundation
 
 /// Maintains running count, true count, and deck composition.
+// TODO: Task 4 will replace this with a struct (value type) per the plan.
+// The @unchecked Sendable is intentionally temporary — this class will be replaced.
 @Observable
 final class CountingEngine: @unchecked Sendable {
     private(set) var runningCount: Int = 0

@@ -24,6 +24,7 @@ enum HeatLevel: Int, CaseIterable, Comparable, Sendable {
 }
 
 /// Tracks and computes the current heat level based on player behaviour.
+// TODO: Task 5 will revise this per the plan. Sendable marking is intentionally temporary.
 @Observable
 final class HeatState: @unchecked Sendable {
     private(set) var level: HeatLevel = .none

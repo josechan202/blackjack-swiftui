@@ -27,7 +27,7 @@ struct Deck: Sendable {
     /// Draw the top card from the shoe.
     mutating func draw() -> Card? {
         guard !cards.isEmpty else { return nil }
-        return cards.removeFirst()
+        return cards.removeLast()
     }
 
     /// Shuffle the shoe.
